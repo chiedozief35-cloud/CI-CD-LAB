@@ -1,0 +1,24 @@
+name: Chiedozie CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Test Bash Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Bash version
+        run: bash --version
+
+      - name: Run application test
+        run: bash tests/test.sh
