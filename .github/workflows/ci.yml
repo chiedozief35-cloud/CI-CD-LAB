@@ -1,24 +1,58 @@
-name: Chiedozie CI Pipeline
+name: Chiedozie Multi-Stage CI Pipeline
 
 on:
   push:
     branches:
       - main
+      - "feature/**"
+
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  test:
-    name: Test Bash Application
+  lint:
+    name: Lint Bash Scripts
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Show Bash version
-        run: bash --version
+      - name: Check Bash syntax
+        run: bash scripts/lint.sh
 
-      - name: Run application test
+  test:
+    name: Test Application
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run application tests
         run: bash tests/test.sh
+
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build application package
+        run: bash scripts/build.sh
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-cd-application
+          path: dist/ci-cd-app.tar.gz
+          if-no-files-found: error
+          retention-days: 7
